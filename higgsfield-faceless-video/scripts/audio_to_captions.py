@@ -19,13 +19,21 @@ from pathlib import Path
 from typing import Any
 
 
+ARABIC_DIACRITICS_RE = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]+")
 NORMALIZE_PATTERN = re.compile(r"[^\w]+", re.UNICODE)
-TOKEN_PATTERN = re.compile(r"[^\W_]+(?:[-'’][^\W_]+)*[.,!?;:]?", re.UNICODE)
+_WORD_CHARS = r"(?:[^\W_]|[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640])"
+TOKEN_PATTERN = re.compile(
+    rf"{_WORD_CHARS}+(?:[-'’]{_WORD_CHARS}+)*[.,!?;:،؛؟…]?",
+    re.UNICODE,
+)
 NONVERBAL_DIRECTION_PATTERN = re.compile(r"\[[^\]]+\]")
 
 
 def _normalize(value: str) -> str:
-    return NORMALIZE_PATTERN.sub("", value.casefold())
+    v = ARABIC_DIACRITICS_RE.sub("", value.casefold())
+    v = v.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا")
+    v = v.replace("ة", "ه").replace("ى", "ي")
+    return NORMALIZE_PATTERN.sub("", v)
 
 
 def _load_authored_rows(script_path: Path) -> list[list[str]]:
@@ -209,7 +217,7 @@ def group_captions(
         if not current:
             return
         text = " ".join(str(word["word"]).strip() for word in current).strip()
-        text = re.sub(r"\s+([,.!?;:])", r"\1", text)
+        text = re.sub(r"\s+([,.!?;:،؛؟])", r"\1", text)
         captions.append(
             {
                 "text": text,
@@ -232,7 +240,7 @@ def group_captions(
             ):
                 _flush()
         current.append(word)
-        if re.search(r"[.!?]$", str(word["word"]).strip()):
+        if re.search(r"[.!?؟]$", str(word["word"]).strip()):
             _flush()
     _flush()
     return captions
@@ -262,7 +270,7 @@ def _readable_captions(
             raise ValueError("caption word timings must be finite, ordered and nonnegative")
         if not spans or (
             start - float(spans[-1][-1]["end"]) >= max_gap
-            or re.search(r"[.!?]$", str(spans[-1][-1]["word"]).strip())
+            or re.search(r"[.!?؟]$", str(spans[-1][-1]["word"]).strip())
         ):
             spans.append([])
         spans[-1].append(word)
@@ -275,7 +283,7 @@ def _readable_captions(
         for start_index in range(count - 1, -1, -1):
             for stop in range(start_index + 1, min(count, start_index + max_words) + 1):
                 text = " ".join(str(word["word"]).strip() for word in span[start_index:stop])
-                text = re.sub(r"\s+([,.!?;:])", r"\1", text)
+                text = re.sub(r"\s+([,.!?;:،؛؟])", r"\1", text)
                 if len(text) > max_chars:
                     break
                 start = round(float(span[start_index]["start"]), 2)
