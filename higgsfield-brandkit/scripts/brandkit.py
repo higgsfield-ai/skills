@@ -577,6 +577,9 @@ def run_state(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def assert_public_host(hostname: str) -> None:
+    dns_name = hostname.encode("idna").lower().removesuffix(b".")
+    if dns_name == b"sslip.io" or dns_name.endswith(b".sslip.io"):
+        raise RuntimeError("Brand Kit resources cannot use sslip.io")
     try:
         answers = socket.getaddrinfo(hostname, None)
     except socket.gaierror as error:
