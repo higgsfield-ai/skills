@@ -13,4 +13,6 @@ bash "$SKILL_DIR/scripts/burn_captions.sh" --in final.mp4 \
   --srt captions.srt --out final_captioned.mp4 --no-caps
 ```
 
+Interpolated words share the available timing window, even when it is shorter than 50 ms per word. Missing words between recognized words must fit the actual gap, and missing block endings must fit before the speech end. If there is no positive timing window, alignment fails: inspect the transcript and speech timings rather than extending captions into neighboring speech or silence. Short interpolated words still need the readability checks above.
+
 Never present captions from a failed alignment as successful. Inspect the rendered video for readability, exact wording and synchronization, and rerun decoding and duration checks on the final captioned file. Do not send audio to an external transcription provider.
