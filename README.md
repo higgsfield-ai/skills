@@ -93,6 +93,8 @@ The skills chain: train Soul → use the reference id in `generate` (including M
 | `ugc_virtual_try_on` | Trying on clothing — UGC vibe |
 | `virtual_try_on` | Trying on clothing — polished, model-driven |
 
+Faceless-video captions interpolate omitted words within the available speech window and fail alignment when no positive timing window exists, rather than overlapping neighboring words or extending past a block's speech end.
+
 ## Quick Reference
 
 | What you want | Skill | Note |

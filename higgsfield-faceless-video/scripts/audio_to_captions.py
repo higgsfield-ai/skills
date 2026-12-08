@@ -80,7 +80,11 @@ def _timed_script_span(
 ) -> list[dict[str, Any]]:
     if not script_tokens:
         return []
-    duration = max(end - start, 0.05 * len(script_tokens))
+    if not math.isfinite(start) or not math.isfinite(end) or end <= start:
+        raise ValueError("no positive timing window for interpolated caption words")
+    # Divide only the available speech window. A minimum duration per word
+    # can push inserted words past the next word or the end of the block.
+    duration = end - start
     weights = [max(len(_normalize(token)), 1) for token in script_tokens]
     total_weight = sum(weights)
     timed: list[dict[str, Any]] = []
@@ -95,7 +99,7 @@ def _timed_script_span(
             {
                 "word": token,
                 "start": round(cursor, 3),
-                "end": round(max(token_end, cursor + 0.01), 3),
+                "end": round(token_end, 3),
             }
         )
         cursor = token_end
@@ -166,9 +170,9 @@ def align_words_to_script(
                 else previous_end + 0.05 * len(authored_span)
             )
             span_start = max(previous_end, span_floor)
-            span_end = max(next_start, span_start + 0.05 * len(authored_span))
+            span_end = next_start
             if span_ceiling is not None:
-                span_end = min(span_end, max(span_ceiling, span_start + 0.01))
+                span_end = min(span_end, span_ceiling)
         aligned.extend(
             _timed_script_span(
                 authored_span,
