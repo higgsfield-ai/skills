@@ -17,6 +17,8 @@ When the brief supplies `animation_mode`, treat `fully_animated` as motion and `
 
 ## Before spending credits
 
+If caption alignment reports no positive timing window, inspect the transcript and speech timings instead of extending words over the next word or beyond the block.
+
 Resolve missing topic, approximate duration, aspect ratio, language, visual style, voice, music and subtitle choices. Never invent a preset or voice ID. Use `higgsfield preset list video-explainer --json` and `higgsfield voices list --json` for current choices, and resolve a selected preset with `higgsfield preset resolve video-explainer <id> --json`. Confirm photo roles before using reference images. Honor the requested duration; never silently round it up.
 
 Find this skill's installed directory and retain its absolute path as `SKILL_DIR`. Keep all work in a persistent session directory, not the skill directory. Before generation verify `higgsfield account status`, `ffmpeg`, `ffprobe`, `python3`, `curl`, and `awk`, and inspect the live schemas using `higgsfield model get` for each planned model. Estimate generation costs with `higgsfield generate cost` where supported; if an estimate is unavailable, disclose that before generation. If any required stage, model, dependency, or requested feature is unavailable, explain and stop before paid work. Do not call `explainer_video` or `video_explainer`.
