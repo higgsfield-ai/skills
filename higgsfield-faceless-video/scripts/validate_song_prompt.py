@@ -136,7 +136,7 @@ def validate(
         )
     elif not bpm_values <= ALLOWED_BPM:
         errors.append(
-            f"BPM {bpm_values.pop()} is untested — use 100 (gentle) or 112 (dance-along)"
+            f"BPM {next(iter(bpm_values))} is untested — use 100 (gentle) or 112 (dance-along)"
         )
 
     for pattern, message in REQUIRED_CLAUSES:

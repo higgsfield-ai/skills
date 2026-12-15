@@ -17,4 +17,8 @@ for language, line in (("en", "The little bird can sing today"),
     assert result["manual_meter_review_required"] == (language == "ja")
 assert not module.validate_duration(90)["valid"]
 assert not module.validate(base, duration_seconds=60)["valid"]
+untested = module.validate(base.replace("100 BPM", "90 BPM") + '"The little bird can sing today"', duration_seconds=60)
+assert not untested["valid"], untested
+assert any("BPM 90 is untested" in error for error in untested["errors"]), untested
+assert untested["bpm"] == [90], untested
 print("song duration, lyric and language checks passed")
