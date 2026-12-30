@@ -46,7 +46,8 @@ def main():
         run("ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=60",
             "-af", "volume=3", "-ar", "24000", str(song))
         manifest = p / "clips.txt"
-        manifest.write_text((str(clip) + "\n") * 6)
+        # Manifests written with join() have no newline after the last row.
+        manifest.write_text("\n".join([str(clip)] * 6))
         result = p / "song.mp4"
         run_script("assemble_final.sh", "--out", result, "--blocks", 6, "--manifest", manifest, "--song", song)
         assert abs(duration(result) - 60) < 0.2
@@ -91,13 +92,20 @@ def main():
             run("ffmpeg", "-v", "error", "-y", "-ss", str(i), "-i", str(clip), "-frames:v", "1", str(frame))
             frames.append(frame)
         pictures = p / "frames.txt"
-        pictures.write_text("".join(f"{frame} 1.1\n" for frame in frames))
+        pictures.write_text("\n".join(f"{frame} 1.1" for frame in frames))
         stills = p / "stills.mp4"
         run_script("assemble_slides.sh", "--out", stills, "--audio", voice, "--blocks", 8, "--manifest", pictures)
         assert abs(duration(stills) - 8.8) < 0.3
         pictures.write_text("".join(f"{frames[0]} 1.1\n" for _ in frames))
         assert run_script("assemble_slides.sh", "--out", p / "bad-stills.mp4", "--audio", voice,
                           "--blocks", 8, "--manifest", pictures, check=False).returncode != 0
+
+        take = p / "take.wav"
+        run("ffmpeg", "-v", "error", "-y", "-i", str(voice), "-t", "1", "-af", "volume=3", str(take))
+        pictures.write_text(f"{frames[0]} {take}\n{frames[1]} {take}")
+        beats = p / "beats.mp4"
+        run_script("assemble_slides.sh", "--out", beats, "--blocks", 2, "--manifest", pictures)
+        assert json.loads(Path(str(beats) + ".assembly.json").read_text())["beats"] == 2
 
         patch = p / "patch.mp4"
         run("ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=blue:size=320x180:rate=24:duration=10",

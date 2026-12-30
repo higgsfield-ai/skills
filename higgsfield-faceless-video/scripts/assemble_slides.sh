@@ -108,7 +108,7 @@ PY
     done < "$TMP/timeline.tsv"
   elif [[ -n "$MANIFEST" ]]; then
     [[ -f "$MANIFEST" ]] || { echo "ERROR: --manifest not found: $MANIFEST" >&2; exit 1; }
-    while read -r im du _extra; do
+    while read -r im du _extra || [[ -n "$im" ]]; do
       [[ -z "$im" || "$im" == \#* ]] && continue
       [[ -n "$du" ]] || { echo "ERROR: --audio manifest line needs 'image <seconds>': '$im'" >&2; exit 1; }
       FR_IMG+=("$im"); FR_DUR+=("$du"); FR_BEAT+=("0"); FR_START+=("0"); FR_END+=("0")
@@ -241,7 +241,7 @@ fi
 
 if [[ -n "$MANIFEST" ]]; then
   [[ -f "$MANIFEST" ]] || { echo "ERROR: --manifest not found: $MANIFEST" >&2; exit 1; }
-  while read -r f1 f2 f3 _extra; do
+  while read -r f1 f2 f3 _extra || [[ -n "$f1" ]]; do
     [[ -z "$f1" || "$f1" == \#* ]] && continue
     if [[ -n "$f3" ]]; then ARGS+=("$f1|$f2" "$f3")
     elif [[ -n "$f2" ]]; then ARGS+=("$f1" "$f2")
