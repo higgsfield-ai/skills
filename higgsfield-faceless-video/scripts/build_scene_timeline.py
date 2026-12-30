@@ -72,11 +72,13 @@ def _aligned_beat_spans(
         for beat in beats
         for token in _tokens(_beat_phrase(beat))
     ]
-    spoken_tokens = [
-        token
-        for word in words
-        for token in _tokens(str(word["word"]))
-    ]
+    # SequenceMatcher indexes tokens, but timestamps belong to the original words.
+    spoken_tokens = []
+    word_indexes = []
+    for index, word in enumerate(words):
+        for token in _tokens(str(word["word"])):
+            spoken_tokens.append(token)
+            word_indexes.append(index)
     matcher = SequenceMatcher(a=authored_tokens, b=spoken_tokens, autojunk=False)
     similarity = matcher.ratio()
     if similarity < 0.5:
@@ -86,7 +88,7 @@ def _aligned_beat_spans(
     authored_to_spoken: dict[int, int] = {}
     for block in matcher.get_matching_blocks():
         for offset in range(block.size):
-            authored_to_spoken[block.a + offset] = block.b + offset
+            authored_to_spoken[block.a + offset] = word_indexes[block.b + offset]
 
     raw_spans: list[tuple[float, float]] = []
     authored_offset = 0

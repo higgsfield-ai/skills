@@ -22,6 +22,18 @@ def main():
     plan = timeline.build_scene_manifest(script, words, 5.0, 5.0)
     frames = plan["frames"]
     assert frames and all(f["duration"] <= 1.5 for f in frames)
+
+    # A timestamp can cover multiple tokens, while punctuation contributes none.
+    split = {"beats": [{"n": 1, "phrase": "3.14"}, {"n": 2, "phrase": "Next"}]}
+    merged = [{"word": "3.14", "start": 0, "end": 1.2},
+              {"word": "Next", "start": 1.6, "end": 2.8}]
+    punctuated = [{"word": "3", "start": 0, "end": 0.5},
+                  {"word": "14", "start": 0.6, "end": 1.2},
+                  {"word": "...", "start": 1.2, "end": 1.3}, merged[-1]]
+    for timestamps in (merged, punctuated):
+        aligned = timeline.build_scene_manifest(split, timestamps, 3.0)
+        assert next(f["start"] for f in aligned["frames"] if f["beat_n"] == 2) == 1.4
+
     results = {"results": [{"output_slot": f["output_slot"], "job_id": f"id-{f['n']}",
                             "result_url": f"https://example.test/{f['n']}.png", "status": "completed",
                             "params": {"medias": [{"role": "image", "data": {"type": "image_job",
