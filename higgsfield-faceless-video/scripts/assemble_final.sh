@@ -25,7 +25,7 @@ done
 [[ -z "$SOFT_BLOCKS" || "$SOFT_BLOCKS" =~ ^[1-9][0-9]*(,[1-9][0-9]*)*$ ]] || { echo "ERROR: --accept-soft-blocks requires comma-separated block numbers" >&2; exit 1; }
 if [[ -n "$MANIFEST" ]]; then
   [[ -f "$MANIFEST" ]] || { echo "ERROR: --manifest not found: $MANIFEST" >&2; exit 1; }
-  while read -r mc mv _extra; do
+  while read -r mc mv _extra || [[ -n "$mc" ]]; do
     [[ -z "$mc" || "$mc" == \#* ]] && continue
     if [[ -n "$SONG" ]]; then
       [[ -n "$mv" ]] && { echo "ERROR: --song manifest lines carry ONE clip each (no voice files): '$mc $mv'" >&2; exit 1; }
